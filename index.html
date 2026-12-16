@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesan Khusus Buat Kamu ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; }
+    body {
+      background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    /* Tampilan Amplop Pembuka */
+    #envelope-screen {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 35px 25px;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(214, 51, 108, 0.2);
+      max-width: 340px;
+      width: 100%;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    #envelope-screen:active { transform: scale(0.95); }
+    .envelope-icon {
+      font-size: 75px;
+      display: inline-block;
+      animation: bounce 1.5s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    #envelope-screen h2 { color: #d6336c; margin-top: 15px; font-size: 1.3rem; }
+    #envelope-screen p { color: #666; margin-top: 8px; font-size: 0.95rem; }
+
+    /* Kartu Utama */
+    #main-card {
+      display: none;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 25px 20px;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(214, 51, 108, 0.25);
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      width: 100%;
+      height: 6px;
+      background: #ffe3e8;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #ff4d6d;
+      transition: width 0.4s ease;
+    }
+
+    /* Stiker GIF */
+    .sticker {
+      width: 135px;
+      height: 135px;
+      object-fit: contain;
+      margin: 0 auto 15px;
+      border-radius: 16px;
+    }
+
+    /* Teks Slide */
+    .slide-text {
+      color: #333;
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.5;
+      min-height: 65px;
+      margin-bottom: 20px;
+    }
+
+    /* Teks Panjang Typewriter */
+    #final-message {
+      display: none;
+      text-align: left;
+      color: #444;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      background: #fff5f7;
+      padding: 15px;
+      border-radius: 16px;
+      border: 1px dashed #ff8fa3;
+      margin-bottom: 20px;
+      min-height: 140px;
+    }
+
+    /* Tombol */
+    .btn {
+      background: #ff4d6d;
+      color: white;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(255, 77, 109, 0.35);
+      transition: 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:active { transform: scale(0.95); }
+    #wa-btn { display: none; background: #25D366; box-shadow: 0 6px 15px rgba(37, 211, 102, 0.35); }
+  </style>
+</head>
+<body>
+
+  <!-- SUDAH DIUBAH KE M4A -->
+  <audio id="bg-music" loop>
+    <source src="musik.m4a" type="audio/mp4">
+  </audio>
+
+  <!-- Layar 1: Amplop -->
+  <div id="envelope-screen" onclick="bukaPesan()">
+    <div class="envelope-icon">💌</div>
+    <h2>Ada pesan kecil buat kamu!</h2>
+    <p>Ketuk amplopnya buat buka ya ✨</p>
+  </div>
+
+  <!-- Layar 2: Konten Slide -->
+  <div id="main-card">
+    <div class="progress-container">
+      <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <img id="sticker-img" class="sticker" src="https://media.tenor.com/bCfpwMjfAi0AAAAi/bubu-dudu-sseeyall.gif" alt="Stiker">
+    
+    <div id="slide-box">
+      <p class="slide-text" id="slide-text">Haloo sayangkuuu ❤️</p>
+      <button class="btn" id="next-btn" onclick="nextSlide()">Lanjut 👉</button>
+    </div>
+
+    <div id="final-message"></div>
+    <a id="wa-btn" class="btn" href="#" target="_blank">Balas Pesan 💬</a>
+  </div>
+
+  <script>
+    // ================= PENGATURAN MUDAH (EDIT DI SINI) =================
+    const namaPacar = "Sayang"; // Ganti dengan nama panggilan dia
+    const nomorWA = "6281234567890"; // Ganti dengan nomor WA kamu (awali dengan 62)
+    const teksBalasanWA = "Makasih banyak ya udah bikin ini, aku sayang kamu jugaa ❤️";
+
+    const slides = [
+      {
+        teks: `Haloo ${namaPacar}kuuu ❤️`,
+        gif: "https://media.tenor.com/bCfpwMjfAi0AAAAi/bubu-dudu-sseeyall.gif"
+      },
+      {
+        teks: "Cuma mau bilang makasih udah hadir dan bikin hari-hariku jauh lebih seru ✨",
+        gif: "https://media.tenor.com/2csFlkJ3TyAAAAAi/tkthao219-bubududu.gif"
+      },
+      {
+        teks: "Jangan lupa makan yang teratur dan jangan begadang terus ya! 🥺",
+        gif: "https://media.tenor.com/1-1m85_0_9YAAAAi/bubu-dudu-bubu.gif"
+      },
+      {
+        teks: "Semangat terus jalanin harinya, aku selalu dukung kamu dari sini 💪💖",
+        gif: "https://media.tenor.com/0-9uH0b_4sYAAAAi/bubu-dudu-love.gif"
+      }
+    ];
+
+    const pesanPanjang = `Hai ${namaPacar},\n\nAku bikin halaman kecil ini khusus buat kamu. Makasih ya udah jadi bagian paling spesial di hidupku sekarang. Kalau lagi capek atau ada masalah, jangan dipendem sendiri, cerita aja ke aku.\n\nIntinya, aku sayang banget sama kamu. Jangan kemana-mana ya! ❤️`;
+    // ===================================================================
+
+    let currentSlide = 0;
+
+    function bukaPesan() {
+      document.getElementById("envelope-screen").style.display = "none";
+      document.getElementById("main-card").style.display = "block";
+      
+      const music = document.getElementById("bg-music");
+      music.play().catch(() => {}); 
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const percent = ((currentSlide + 1) / (slides.length + 1)) * 100;
+      document.getElementById("progress").style.width = percent + "%";
+    }
+
+    function nextSlide() {
+      currentSlide++;
+      updateProgress();
+
+      if (currentSlide < slides.length) {
+        document.getElementById("slide-text").innerText = slides[currentSlide].teks;
+        document.getElementById("sticker-img").src = slides[currentSlide].gif;
+      } else {
+        document.getElementById("slide-box").style.display = "none";
+        document.getElementById("sticker-img").src = "https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif";
+        
+        const finalBox = document.getElementById("final-message");
+        finalBox.style.display = "block";
+        ketikTeks(pesanPanjang, finalBox, 0);
+      }
+    }
+
+    function ketikTeks(teks, elemen, index) {
+      if (index < teks.length) {
+        elemen.innerHTML += teks.charAt(index) === "\n" ? "<br>" : teks.charAt(index);
+        setTimeout(() => ketikTeks(teks, elemen, index + 1), 40);
+      } else {
+        const waBtn = document.getElementById("wa-btn");
+        waBtn.href = `https://wa.me/${nomorWA}?text=${encodeURIComponent(teksBalasanWA)}`;
+        waBtn.style.display = "inline-block";
+      }
+    }
+  </script>
+</body>
+</html>
